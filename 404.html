@@ -422,7 +422,9 @@
     button.className = 'post-download ' + kind;
     button.type = 'button';
     button.innerHTML = '<span><strong>' + esc(label) + '</strong><small>' + esc(subtitle) + '</small></span><span class="arrow">→</span>';
-    button.addEventListener('click', onClick);
+    // Use one replaceable handler so the rewarded state can remove the sponsor action.
+    // Keeping an addEventListener here would cause Auctionr to reopen after Reward Granted X.
+    button.onclick = onClick;
     container.appendChild(button);
     return button;
   }
