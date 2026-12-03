@@ -1,0 +1,9 @@
+RewriteEngine On
+
+# Keep real files and directories available.
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Let the single-page app resolve /<postid> routes client-side.
+RewriteRule ^ index.html [L]

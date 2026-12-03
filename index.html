@@ -79,6 +79,25 @@
     .nf h2 { font-family: var(--serif); font-style: italic; color: var(--accent); font-size: 24px; }
     .nf p { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
     .edit-wrap { max-width: 700px; margin: 0 auto; padding: 36px 20px; }
+    .post-wrap { max-width: 760px; margin: 0 auto; padding: 34px 20px 64px; }
+    .post-hero { background: linear-gradient(135deg, #171d16, #111512 55%, #17131f); border: 1px solid #31412c; border-radius: 18px; padding: 28px 24px; margin-bottom: 22px; box-shadow: 0 18px 60px #0008; }
+    .post-kicker { color: var(--accent); font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+    .post-title { font-family: var(--serif); font-style: italic; font-size: clamp(30px, 7vw, 46px); line-height: 1.05; color: var(--text); overflow-wrap: anywhere; }
+    .post-id { color: var(--muted); font-size: 11px; margin-top: 12px; }
+    .post-links { display: grid; gap: 12px; margin-top: 22px; }
+    .post-download { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 14px; border: 1px solid #303030; background: var(--bg2); color: var(--text); border-radius: 14px; padding: 17px 18px; font-family: var(--mono); cursor: pointer; text-align: left; transition: transform .18s ease, border-color .18s ease, background .18s ease; }
+    .post-download:hover { transform: translateY(-2px); border-color: var(--accent); background: #191d18; }
+    .post-download strong { display: block; font-size: 14px; }
+    .post-download small { display: block; color: var(--muted); font-size: 10px; margin-top: 4px; }
+    .post-download .arrow { color: var(--accent); font-size: 22px; }
+    .post-download.premium .arrow { color: #f5c451; }
+    .post-download.direct .arrow { color: #8b7bff; }
+    .reward-status { display: none; margin-top: 12px; border: 1px solid #3b512e; border-radius: 12px; padding: 14px 16px; color: var(--accent); font-size: 12px; background: #182016; }
+    .reward-status.visible { display: block; }
+    .reward-count { font-size: 22px; font-weight: 500; }
+    .post-note { color: var(--muted); font-size: 11px; line-height: 1.7; margin-top: 18px; }
+    .post-error { color: var(--danger); text-align: center; padding: 70px 20px; }
+    @media(max-width:540px) { .post-wrap { padding: 22px 14px 48px; } .post-hero { padding: 22px 18px; } }
   </style>
 </head>
 <body>
@@ -117,7 +136,7 @@
     <p class="hint">Links are auto-shortened. Put a label on the line above each link — it shows as the button title.</p>
     <div class="ad-unit">
       <div class="ad-label">advertisement</div>
-      <iframe data-aa='2436321' src='//acceptable.a-ads.com/2436321/?size=Adaptive' style='border:0;padding:0;width:70%;height:auto;overflow:hidden;display:block;margin:auto'></iframe>
+      <iframe data-aa='2464045' src='//acceptable.a-ads.com/2464045/?size=Adaptive' style='border:0;padding:0;width:70%;height:auto;overflow:hidden;display:block;margin:auto'></iframe>
     </div>
   </div>
 </div>
@@ -177,7 +196,7 @@
     <div class="view-meta" id="v-meta"></div>
     <div class="ad-unit">
       <div class="ad-label">advertisement</div>
-      <iframe data-aa='2436321' src='//acceptable.a-ads.com/2436321/?size=Adaptive' style='border:0;padding:0;width:70%;height:auto;overflow:hidden;display:block;margin:auto'></iframe>
+      <iframe data-aa='2464045' src='//acceptable.a-ads.com/2464045/?size=Adaptive' style='border:0;padding:0;width:70%;height:auto;overflow:hidden;display:block;margin:auto'></iframe>
     </div>
   </div>
 </div>
@@ -207,6 +226,32 @@
   </div>
 </div>
 
+<!-- JUSTFAN POST REDIRECT PAGE -->
+<div class="page" id="page-post">
+  <header>
+    <span class="logo" onclick="showEditor()">pasteit <span>/ download</span></span>
+    <button class="btn btn-ghost" onclick="showEditor()">+ new paste</button>
+  </header>
+  <main class="post-wrap">
+    <div id="post-loading" class="post-hero"><div class="post-kicker">JustFan download</div><div class="post-title">Loading content...</div></div>
+    <div id="post-content" style="display:none">
+      <section class="post-hero">
+        <div class="post-kicker">JustFan download</div>
+        <h1 id="post-title" class="post-title"></h1>
+        <div id="post-id" class="post-id"></div>
+        <div id="post-links" class="post-links"></div>
+        <div id="reward-status" class="reward-status"></div>
+        <p class="post-note">Choose the link that works best for you. The free link is unlocked after the short reward countdown.</p>
+      </section>
+      <div class="ad-unit">
+        <div class="ad-label">advertisement</div>
+        <div id="post-ad"></div>
+      </div>
+    </div>
+    <div id="post-error" class="post-error" style="display:none"></div>
+  </main>
+</div>
+
 <script>
   var SB_URL     = 'https://zsdshgakcaauwytidkzr.supabase.co';
   var SB_KEY     = 'sb_publishable_eFdfiydZC1HfDfRs1Qp4Fg_A2Mxx8mt';
@@ -214,6 +259,9 @@
   var SHORT_API  = '955d1b836398446942234990e6764f851319afe4';
   var SHORT_BASE = 'https://teraboxlinks.com/api';
   var hdrs = { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' };
+  var JUSTFAN_URL = 'https://zlboyxbqppoimhhbvrax.supabase.co';
+  var JUSTFAN_KEY = 'sb_publishable_GhUYsZ9tE9XnFHPmqmYBXw_p2pf1meg';
+  var justfanHeaders = { apikey: JUSTFAN_KEY, Authorization: 'Bearer ' + JUSTFAN_KEY };
 
   function dbGet(slug) {
     return fetch(SB_URL + '/rest/v1/' + TABLE + '?slug=eq.' + encodeURIComponent(slug) + '&select=*', { headers: hdrs })
@@ -287,6 +335,8 @@
   function showEditor() { window.location.hash = ''; showPage('editor'); }
 
   function route() {
+    var path = window.location.pathname.replace(/^\/+|\/+$/g, '');
+    if (path && path !== 'index.html') { loadJustFanPost(decodeURIComponent(path.split('/')[0])); return; }
     var h = window.location.hash;
     if (!h || h === '#') { showPage('editor'); return; }
     if (h.startsWith('#view/')) loadView(h.slice(6));
@@ -355,6 +405,83 @@
       document.getElementById('v-meta').textContent = 'PUBLISHED ' + d.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}).toUpperCase();
       showPage('view');
     }).catch(function(){ showPage('nf'); });
+  }
+
+  function isHttpUrl(value) { return /^https?:\/\//i.test(String(value || '').trim()); }
+  function openDownload(url) {
+    if (isHttpUrl(url)) window.open(url.trim(), '_blank', 'noopener');
+  }
+
+  function renderPostButton(container, kind, label, subtitle, url, onClick) {
+    if (!isHttpUrl(url)) return;
+    var button = document.createElement('button');
+    button.className = 'post-download ' + kind;
+    button.type = 'button';
+    button.innerHTML = '<span><strong>' + esc(label) + '</strong><small>' + esc(subtitle) + '</small></span><span class="arrow">→</span>';
+    button.addEventListener('click', onClick);
+    container.appendChild(button);
+  }
+
+  function startFreeReward(url, button) {
+    var status = document.getElementById('reward-status');
+    var remaining = 15;
+    button.disabled = true;
+    button.querySelector('strong').textContent = 'Please wait ' + remaining + 's';
+    button.querySelector('small').textContent = 'Keep this page open to receive your reward';
+    status.className = 'reward-status visible';
+    status.innerHTML = 'Reward countdown <span class="reward-count">' + remaining + '</span> seconds';
+    var timer = window.setInterval(function() {
+      remaining -= 1;
+      if (remaining > 0) {
+        button.querySelector('strong').textContent = 'Please wait ' + remaining + 's';
+        status.innerHTML = 'Reward countdown <span class="reward-count">' + remaining + '</span> seconds';
+        return;
+      }
+      window.clearInterval(timer);
+      status.innerHTML = 'Reward Granted X — your free link is ready.';
+      button.disabled = false;
+      button.querySelector('strong').textContent = 'Open Free Download';
+      button.querySelector('small').textContent = 'Reward complete';
+      button.onclick = function() { openDownload(url); };
+    }, 1000);
+  }
+
+  function loadJustFanPost(postId) {
+    showPage('post');
+    document.getElementById('post-loading').style.display = 'block';
+    document.getElementById('post-content').style.display = 'none';
+    document.getElementById('post-error').style.display = 'none';
+    var endpoint = JUSTFAN_URL + '/rest/v1/posts?id=eq.' + encodeURIComponent(postId) +
+      '&select=id,title,link_url,premium_link_url,direct_link_url,created_at&limit=1';
+    fetch(endpoint, { headers: justfanHeaders }).then(function(response) {
+      if (!response.ok) throw new Error('Post lookup failed');
+      return response.json();
+    }).then(function(rows) {
+      var post = rows && rows[0];
+      if (!post) throw new Error('Post not found');
+      document.getElementById('post-loading').style.display = 'none';
+      document.getElementById('post-content').style.display = 'block';
+      document.getElementById('post-title').textContent = post.title || 'JustFan download';
+      document.getElementById('post-id').textContent = 'POST / ' + post.id;
+      var links = document.getElementById('post-links');
+      links.innerHTML = '';
+      renderPostButton(links, 'free', 'Free Download', '15-second reward unlock', post.link_url, function() {
+        startFreeReward(post.link_url, this);
+      });
+      renderPostButton(links, 'premium', 'Premium Download', 'Faster access for premium members', post.premium_link_url, function() {
+        openDownload(post.premium_link_url);
+      });
+      renderPostButton(links, 'direct', 'Direct Download', 'Open the original direct mirror', post.direct_link_url, function() {
+        openDownload(post.direct_link_url);
+      });
+      if (!links.children.length) throw new Error('No download links are available');
+      document.getElementById('post-ad').innerHTML = "<div id='frame' style='width:100%;margin:auto;position:relative;z-index:99998'><iframe data-aa='2464045' src='//acceptable.a-ads.com/2464045/?size=Adaptive' style='border:0;padding:0;width:70%;height:auto;overflow:hidden;display:block;margin:auto'></iframe></div>";
+    }).catch(function(error) {
+      document.getElementById('post-loading').style.display = 'none';
+      var errorBox = document.getElementById('post-error');
+      errorBox.textContent = error.message === 'Post not found' ? 'This post does not exist or is no longer available.' : 'Unable to load this download page right now.';
+      errorBox.style.display = 'block';
+    });
   }
 
   function copyLink() {
