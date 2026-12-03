@@ -263,6 +263,7 @@
   var JUSTFAN_KEY = 'sb_publishable_GhUYsZ9tE9XnFHPmqmYBXw_p2pf1meg';
   var justfanHeaders = { apikey: JUSTFAN_KEY, Authorization: 'Bearer ' + JUSTFAN_KEY, 'x-app-version': '10' };
   var SPONSOR_URL = 'https://auctionr.org/4/a2c578045fd02d76e950faa4165ee6d5';
+  var currentJustFanPostId = '';
 
   function dbGet(slug) {
     return fetch(SB_URL + '/rest/v1/' + TABLE + '?slug=eq.' + encodeURIComponent(slug) + '&select=*', { headers: hdrs })
@@ -416,21 +417,37 @@
   }
 
   function renderPostButton(container, kind, label, subtitle, url, onClick) {
-    if (!isHttpUrl(url)) return;
+    if (!isHttpUrl(url)) return null;
     var button = document.createElement('button');
     button.className = 'post-download ' + kind;
     button.type = 'button';
     button.innerHTML = '<span><strong>' + esc(label) + '</strong><small>' + esc(subtitle) + '</small></span><span class="arrow">→</span>';
     button.addEventListener('click', onClick);
     container.appendChild(button);
+    return button;
   }
 
-  function startFreeReward(url, button) {
+  function rewardKey() { return 'pasteit-free-reward-' + currentJustFanPostId; }
+
+  function showGrantedFreeButton(url, button) {
     var status = document.getElementById('reward-status');
-    var remaining = 15;
+    status.className = 'reward-status visible';
+    status.textContent = 'Reward Granted X — your free link is ready.';
+    button.disabled = false;
+    button.querySelector('strong').textContent = 'Open Free Download';
+    button.querySelector('small').textContent = 'Reward complete';
+    button.onclick = function() { openDownload(url); };
+  }
+
+  function startFreeReward(url, button, openSponsor, initialRemaining) {
+    var status = document.getElementById('reward-status');
+    var remaining = initialRemaining || 15;
     // Open the sponsor page from the user's click before starting the reward timer.
     // The real free URL remains inaccessible until the timer completes.
-    window.open(SPONSOR_URL, '_blank', 'noopener,noreferrer');
+    if (openSponsor !== false) {
+      try { localStorage.setItem(rewardKey(), String(Date.now())); } catch (_) {}
+      window.open(SPONSOR_URL, '_blank', 'noopener,noreferrer');
+    }
     button.disabled = true;
     button.querySelector('strong').textContent = 'Please wait ' + remaining + 's';
     button.querySelector('small').textContent = 'Keep this page open to receive your reward';
@@ -444,15 +461,23 @@
         return;
       }
       window.clearInterval(timer);
-      status.innerHTML = 'Reward Granted X — your free link is ready.';
-      button.disabled = false;
-      button.querySelector('strong').textContent = 'Open Free Download';
-      button.querySelector('small').textContent = 'Reward complete';
-      button.onclick = function() { openDownload(url); };
+      try { localStorage.setItem(rewardKey(), String(Date.now() - 15000)); } catch (_) {}
+      showGrantedFreeButton(url, button);
     }, 1000);
   }
 
+  function restoreFreeReward(url, button) {
+    if (!button) return;
+    var startedAt = 0;
+    try { startedAt = Number(localStorage.getItem(rewardKey()) || 0); } catch (_) {}
+    if (!startedAt) return;
+    var elapsed = Date.now() - startedAt;
+    if (elapsed >= 15000) showGrantedFreeButton(url, button);
+    else startFreeReward(url, button, false, Math.max(1, Math.ceil((15000 - elapsed) / 1000)));
+  }
+
   function loadJustFanPost(postId) {
+    currentJustFanPostId = postId;
     showPage('post');
     document.getElementById('post-loading').style.display = 'block';
     document.getElementById('post-content').style.display = 'none';
@@ -471,9 +496,10 @@
       document.getElementById('post-id').textContent = 'POST / ' + post.id;
       var links = document.getElementById('post-links');
       links.innerHTML = '';
-      renderPostButton(links, 'free', 'Free Download', '15-second reward unlock', post.link_url, function() {
-        startFreeReward(post.link_url, this);
+      var freeButton = renderPostButton(links, 'free', 'Free Download', '15-second reward unlock', post.link_url, function() {
+        startFreeReward(post.link_url, this, true, 15);
       });
+      restoreFreeReward(post.link_url, freeButton);
       renderPostButton(links, 'premium', 'Premium Download', 'Faster access for premium members', post.premium_link_url, function() {
         openDownload(post.premium_link_url);
       });
