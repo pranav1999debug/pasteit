@@ -261,7 +261,7 @@
   var hdrs = { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' };
   var JUSTFAN_URL = 'https://zlboyxbqppoimhhbvrax.supabase.co';
   var JUSTFAN_KEY = 'sb_publishable_GhUYsZ9tE9XnFHPmqmYBXw_p2pf1meg';
-  var justfanHeaders = { apikey: JUSTFAN_KEY, Authorization: 'Bearer ' + JUSTFAN_KEY };
+  var justfanHeaders = { apikey: JUSTFAN_KEY, Authorization: 'Bearer ' + JUSTFAN_KEY, 'x-app-version': '9' };
 
   function dbGet(slug) {
     return fetch(SB_URL + '/rest/v1/' + TABLE + '?slug=eq.' + encodeURIComponent(slug) + '&select=*', { headers: hdrs })
