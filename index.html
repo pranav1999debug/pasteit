@@ -335,7 +335,9 @@
   function showEditor() { window.location.hash = ''; showPage('editor'); }
 
   function route() {
-    var path = window.location.pathname.replace(/^\/+|\/+$/g, '');
+    var pathParts = window.location.pathname.replace(/^\/+|\/+$/g, '').split('/').filter(Boolean);
+    if (/\.github\.io$/i.test(window.location.hostname) && pathParts[0] && pathParts[0].toLowerCase() === 'pasteit') pathParts.shift();
+    var path = pathParts[0] || '';
     if (path && path !== 'index.html') { loadJustFanPost(decodeURIComponent(path.split('/')[0])); return; }
     var h = window.location.hash;
     if (!h || h === '#') { showPage('editor'); return; }
