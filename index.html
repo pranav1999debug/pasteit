@@ -262,6 +262,7 @@
   var JUSTFAN_URL = 'https://zlboyxbqppoimhhbvrax.supabase.co';
   var JUSTFAN_KEY = 'sb_publishable_GhUYsZ9tE9XnFHPmqmYBXw_p2pf1meg';
   var justfanHeaders = { apikey: JUSTFAN_KEY, Authorization: 'Bearer ' + JUSTFAN_KEY, 'x-app-version': '10' };
+  var SPONSOR_URL = 'https://auctionr.org/4/a2c578045fd02d76e950faa4165ee6d5';
 
   function dbGet(slug) {
     return fetch(SB_URL + '/rest/v1/' + TABLE + '?slug=eq.' + encodeURIComponent(slug) + '&select=*', { headers: hdrs })
@@ -427,6 +428,9 @@
   function startFreeReward(url, button) {
     var status = document.getElementById('reward-status');
     var remaining = 15;
+    // Open the sponsor page from the user's click before starting the reward timer.
+    // The real free URL remains inaccessible until the timer completes.
+    window.open(SPONSOR_URL, '_blank', 'noopener,noreferrer');
     button.disabled = true;
     button.querySelector('strong').textContent = 'Please wait ' + remaining + 's';
     button.querySelector('small').textContent = 'Keep this page open to receive your reward';
